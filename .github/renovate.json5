@@ -1,0 +1,61 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  extends: [
+    "github>gradle/renovate-agent//presets/dv.json5"
+  ],
+  enabledManagers: ["gradle", "custom.regex"],
+  packageRules: [
+    // Disable all native Gradle dependencies except what we manage
+    {
+      matchManagers: ["gradle"],
+      enabled: false
+    },
+    {
+      matchManagers: ["gradle"],
+      matchPackageNames: [
+        "com.gradle.develocity",
+        "com.gradle.common-custom-user-data"
+      ],
+      enabled: true
+    },
+    // Group native + regex-detected updates for the same dependency
+    {
+      groupName: "Develocity Gradle Plugin",
+      matchPackageNames: [
+        "com.gradle.develocity",
+        "com.gradle:develocity-gradle-plugin"
+      ]
+    },
+    {
+      groupName: "CCUD Gradle Plugin",
+      matchPackageNames: [
+        "com.gradle.common-custom-user-data",
+        "com.gradle:common-custom-user-data-gradle-plugin"
+      ]
+    },
+    // Auto-merge minor and patch
+    {
+      matchUpdateTypes: ["minor", "patch"],
+      automerge: true,
+      automergeType: "pr"
+    }
+  ],
+  customManagers: [
+    {
+      customType: "regex",
+      description: "Develocity Gradle Plugin version in test constants",
+      fileMatch: ["\.groovy$"],
+      matchStrings: ["DEVELOCITY_PLUGIN_VERSION\s*=\s*'(?<currentValue>[^']+)'"],
+      depNameTemplate: "com.gradle:develocity-gradle-plugin",
+      datasourceTemplate: "maven"
+    },
+    {
+      customType: "regex",
+      description: "CCUD Gradle Plugin version in test constants",
+      fileMatch: ["\.groovy$"],
+      matchStrings: ["CCUD_PLUGIN_VERSION\s*=\s*'(?<currentValue>[^']+)'"],
+      depNameTemplate: "com.gradle:common-custom-user-data-gradle-plugin",
+      datasourceTemplate: "maven"
+    }
+  ]
+}
